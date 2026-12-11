@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Harry Potter Characters</title>
+<style>
+  :root {
+    --bg: #f4f4f6;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* --- Шапка --- */
+  .header {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 50px 24px 0;
+  }
+
+  .header h1 {
+    font-size: clamp(40px, 6vw, 64px);
+    font-weight: 800;
+    margin: 0 0 12px;
+    letter-spacing: -1px;
+    color: #0f0f0f;
+  }
+
+  .header p {
+    font-size: clamp(16px, 2vw, 20px);
+    color: #333;
+    margin: 0;
+    max-width: 600px;
+  }
+
+  /* --- Фильтры --- */
+  .filters {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 32px;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .filter-group label {
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    padding: 10px 14px;
+    font-size: 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+
+  .filter-group input:focus,
+  .filter-group select:focus {
+    border-color: #138496;
+    box-shadow: 0 0 0 3px rgba(19,132,150,.15);
+  }
+
+  /* --- Разделитель --- */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px auto 0;
+    max-width: 1000px;
+    width: calc(100% - 48px);
+  }
+
+  /* --- Сетка карточек --- */
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr; /* mobile: 1 колонка */
+    gap: 24px;
+  }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(2, 1fr); } /* tablet/desktop: 2 колонки */
+  }
+
+  /* --- Карточка --- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    display: block;
+    background: #dcdcdc;
+  }
+
+  .card-body {
+    padding: 20px;
+    flex: 1;
+  }
+
+  .card-body h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  .card-body p {
+    margin: 4px 0;
+    font-size: 15px;
+    color: #333;
+  }
+
+  .card-body .label {
+    font-weight: 600;
+    color: #111;
+  }
+
+  /* Пустое состояние */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 0;
+    color: var(--muted);
+    font-size: 17px;
+  }
+
+  /* --- Адаптация фильтров --- */
+  @media (min-width: 640px) {
+    .filters {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+    .filter-group { max-width: 320px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header class="header">
+    <h1>Harry Potter</h1>
+    <p>View all characters from the Harry Potter universe</p>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label for="search">Name</label>
+        <input id="search" type="search" placeholder="Hermione" autocomplete="off" />
+      </div>
+      <div class="filter-group">
+        <label for="school">School</label>
+        <select id="school">
+          <option value="">Choose one</option>
+          <option value="Gryffindor">Gryffindor</option>
+          <option value="Slytherin">Slytherin</option>
+          <option value="Ravenclaw">Ravenclaw</option>
+          <option value="Hufflepuff">Hufflepuff</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <hr class="divider" />
+
+  <!-- Карточки -->
+  <main class="container">
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+<script>
+  // --- Данные (заглушка, т.к. API/файл не предоставлен) ---
+  // В реальности сюда лучше загружать fetch('hp.json') или fetch('https://hp-api.onrender.com/api/characters')
+  const characters = [
+    {
+      name: "Hermione Granger",
+      actor: "Emma Watson",
+      gender: "female",
+      house: "Gryffindor",
+      wand: { core: "dragon heartstring" },
+      alive: true,
+      image: "images/hermione.jpg"
+    },
+    {
+      name: "Draco Malfoy",
+      actor: "Tom Felton",
+      gender: "male",
+      house: "Slytherin",
+      wand: { core: "unicorn tail-hair" },
+      alive: true,
+      image: "images/draco.jpg"
+    },
+    {
+      name: "Harry Potter",
+      actor: "Daniel Radcliffe",
+      gender: "male",
+      house: "Gryffindor",
+      wand: { core: "phoenix feather" },
+      alive: true,
+      image: "images/harry.avif"
+    },
+    {
+      name: "Luna Lovegood",
+      actor: "Evanna Lynch",
+      gender: "female",
+      house: "Ravenclaw",
+      wand: { core: "unknown" },
+      alive: true,
+      image: "images/luna.jpg"
+    },
+    {
+      name: "Cedric Diggory",
+      actor: "Robert Pattinson",
+      gender: "male",
+      house: "Hufflepuff",
+      wand: { core: "unicorn hair" },
+      alive: false,
+      image: "images/cedric.jpg"
+    }
+  ];
+
+  // --- Ссылки на элементы ---
+  const grid = document.getElementById('grid');
+  const searchInput = document.getElementById('search');
+  const schoolSelect = document.getElementById('school');
+
+  // --- Экранирование ---
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  // --- Рендер ---
+  function render(list) {
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty">Ничего не найдено 🙈</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(c => `
+      <article class="card">
+        <img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.display='none'" />
+        <div class="card-body">
+          <h3>${esc(c.name)}</h3>
+          <p><span class="label">Actor:</span> ${esc(c.actor)}</p>
+          <p><span class="label">Gender:</span> ${esc(c.gender)}</p>
+          <p><span class="label">House:</span> ${esc(c.house)}</p>
+          <p><span class="label">Wand core:</span> ${esc(c.wand.core)}</p>
+          <p><span class="label">Alive:</span> ${c.alive ? 'yes' : 'no'}</p>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  // --- Фильтрация ---
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    const house = schoolSelect.value;
+
+    const filtered = characters.filter(c => {
+      const matchesQuery =
+        c.name.toLowerCase().includes(q) ||
+        c.actor.toLowerCase().includes(q);
+      const matchesHouse = !house || c.house === house;
+      return matchesQuery && matchesHouse;
+    });
+
+    render(filtered);
+  }
+
+  // --- События ---
+  let debounceTimer;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(applyFilters, 150);
+  });
+  schoolSelect.addEventListener('change', applyFilters);
+
+  // --- Старт ---
+  render(characters);
+</script>
+
+</body>
+</html>
